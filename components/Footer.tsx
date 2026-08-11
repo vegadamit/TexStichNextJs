@@ -1,0 +1,94 @@
+"use client";
+
+import React from "react";
+import Link from "next/link";
+
+export const Footer: React.FC = () => {
+  return (
+    <footer className="w-full bg-slate-900 text-slate-400 py-12 px-4 sm:px-6 lg:px-8 border-t border-slate-800 transition-colors">
+      <div className="mx-auto max-w-7xl">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+          
+          {/* Logo & Description */}
+          <div className="md:col-span-2">
+            <span className="text-xl font-bold tracking-wider text-white">
+              TEXSTITCH
+            </span>
+            <p className="mt-4 max-w-xs text-sm leading-6">
+              Your source for premium embroidery designs. Crafted with precision for flat, sequin, cording, and chain stitch embroidery machines.
+            </p>
+          </div>
+
+          {/* Quick Navigation Links */}
+          <div>
+            <h3 className="text-sm font-semibold text-white tracking-wider uppercase">Explore</h3>
+            <ul className="mt-4 space-y-2 text-sm">
+              <li>
+                <Link href="/home" className="hover:text-white transition-colors">
+                  Home
+                </Link>
+              </li>
+              <li>
+                <Link href="/browse" className="hover:text-white transition-colors">
+                  Browse Designs
+                </Link>
+              </li>
+              <li>
+                <Link href="/about-us" className="hover:text-white transition-colors">
+                  About Us
+                </Link>
+              </li>
+              <li>
+                <Link href="/contact-us" className="hover:text-white transition-colors">
+                  Contact Us
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Legal / Policy Links */}
+          <div>
+            <h3 className="text-sm font-semibold text-white tracking-wider uppercase">Legal & Support</h3>
+            <ul className="mt-4 space-y-2 text-sm">
+              <li>
+                <Link href="/terms" className="hover:text-white transition-colors">
+                  Terms & Conditions
+                </Link>
+              </li>
+              <li>
+                <Link href="/privacy" className="hover:text-white transition-colors">
+                  Privacy Policy
+                </Link>
+              </li>
+              <li>
+                <Link href="/faq" className="hover:text-white transition-colors">
+                  FAQs
+                </Link>
+              </li>
+              <li>
+                <Link href="/licensing-agreement" className="hover:text-white transition-colors">
+                  Licensing Agreement
+                </Link>
+              </li>
+              <li>
+                <Link href="/refund-policy" className="hover:text-white transition-colors">
+                  Refund Policy
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+        </div>
+
+        <div className="mt-12 border-t border-slate-800 pt-8 flex flex-col sm:flex-row items-center justify-between text-xs">
+          <p>&copy; {new Date().getFullYear()} TexStitch. All rights reserved.</p>
+          <p className="mt-4 sm:mt-0 text-slate-500">
+            Handcrafted with precision for embroidery businesses.
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+};
+
+export default Footer;

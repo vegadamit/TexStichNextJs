@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #1e1e2d;
+}
+
+@theme {
+  --font-sans: var(--font-poppins);
+
+  /* Semantic Theme overrides */
+  --color-primary: #169c8f;
+  --color-primary-foreground: #ffffff;
+  --color-primary-light: #e8f7f5;
+  --color-secondary: #e6f5f3;
+  --color-secondary-foreground: #169c8f;
+  --color-accent: #f4a300;
+  --color-accent-foreground: #ffffff;
+  --color-surface: #ffffff;
+  --color-card: #ffffff;
+  --color-overlay: #23233b;
+  --color-muted: #f5f5f5;
+  --color-muted-foreground: #7a8595;
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
+  --color-error: #ef4444;
+  --color-info: #3b82f6;
+  --color-disabled: #e5e7eb;
+  --color-disabled-text: #9ca3af;
+  --color-border-custom: #d9dee5;
+  --color-input-custom: #f5f6f8;
+
+  /* Tailwind built-in overrides to instantly apply to existing codebase */
+  /* Emerald palette (Brand primary) */
+  --color-emerald-50: #e8f7f5;
+  --color-emerald-100: #e6f5f3;
+  --color-emerald-200: #c2ece7;
+  --color-emerald-300: #93ddd4;
+  --color-emerald-400: #5ecec1;
+  --color-emerald-500: #169c8f;
+  --color-emerald-600: #169c8f;
+  --color-emerald-700: #128277;
+  --color-emerald-800: #0f6c63;
+  --color-emerald-900: #0b514a;
+  --color-emerald-950: #23233b;
+
+  /* Slate palette (Neutrals / Layout backgrounds / Text) */
+  --color-slate-50: #f5f6f8;
+  --color-slate-100: #d9dee5;
+  --color-slate-200: #d9dee5;
+  --color-slate-250: #ccd3dd;
+  --color-slate-300: #7a8595;
+  --color-slate-400: #7a8595;
+  --color-slate-550: #586373;
+  --color-slate-500: #7a8595;
+  --color-slate-600: #1e1e2d;
+  --color-slate-700: #1e1e2d;
+  --color-slate-800: #1e1e2d;
+  --color-slate-850: #1e1e2d;
+  --color-slate-900: #1e1e2d;
+  --color-slate-950: #1e1e2d;
+}
+
+body {
+  font-family: var(--font-poppins), sans-serif;
+  scroll-behavior: smooth;
+}
+
+/* Custom UI overrides for smooth stepper & inputs */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
