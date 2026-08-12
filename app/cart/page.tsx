@@ -204,7 +204,8 @@ export default function CartPage() {
                   Pricing Summary
                 </h3>
 
-                {/* Coupon application form */}
+                {/* Coupon application form (Temporarily commented out) */}
+                {/* 
                 <form onSubmit={handleApplyCoupon} className="mt-4 flex gap-1.5">
                   <div className="relative flex-1">
                     <input
@@ -240,6 +241,7 @@ export default function CartPage() {
                     ✓ Promo Code "{appliedCoupon}" is active.
                   </span>
                 )}
+                */}
 
                 {/* Totals listing */}
                 <div className="mt-6 space-y-3.5 text-xs text-slate-600 dark:text-slate-400">

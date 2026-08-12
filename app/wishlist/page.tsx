@@ -45,7 +45,11 @@ export default function WishlistPage() {
               return (
                 <div
                   key={design.id}
-                  className="group relative flex flex-col overflow-hidden rounded-2xl bg-white border border-slate-100 dark:bg-slate-900 dark:border-slate-800/50 hover:shadow-md transition-all"
+                  className={`group relative flex flex-col overflow-hidden rounded-2xl bg-white border ${
+                    inCart
+                      ? "border-emerald-500/40 shadow-emerald-500/5 shadow-md ring-1 ring-emerald-500/20"
+                      : "border-slate-100 dark:border-slate-800/50"
+                  } dark:bg-slate-900 hover:shadow-md transition-all`}
                 >
                   <Link href={`/design-detail?id=${design.id}`} className="relative aspect-square overflow-hidden block">
                     <NetworkImage
@@ -56,6 +60,12 @@ export default function WishlistPage() {
                     <span className="absolute left-3 top-3 rounded bg-slate-950/70 px-2 py-0.5 text-[10px] font-bold text-white uppercase tracking-wider">
                       {design.code}
                     </span>
+                    {inCart && (
+                      <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-emerald-600/95 backdrop-blur-xs px-2 py-0.5 text-[10px] font-bold text-white uppercase tracking-wider shadow-sm border border-emerald-400/40">
+                        <Check className="h-3 w-3 stroke-[3]" />
+                        In Cart
+                      </span>
+                    )}
                   </Link>
 
                   <div className="flex flex-1 flex-col p-4">
@@ -87,16 +97,24 @@ export default function WishlistPage() {
                           <Trash2 className="h-4.5 w-4.5" />
                         </button>
 
-                        <button
-                          onClick={() => addItemToCart(design)}
-                          className={`rounded-full p-2 transition-colors ${
-                            inCart
-                              ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/45 dark:text-emerald-400"
-                              : "bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-950 dark:hover:bg-slate-200"
-                          }`}
-                        >
-                          {inCart ? <Check className="h-4 w-4" /> : <ShoppingCart className="h-4 w-4" />}
-                        </button>
+                        {inCart ? (
+                          <Link
+                            href="/cart"
+                            className="rounded-full px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1 shadow-sm transition-all hover:scale-105 active:scale-95"
+                            title="In Cart — View Cart"
+                          >
+                            <ShoppingCart className="h-3.5 w-3.5" />
+                            <span>Go to Cart</span>
+                          </Link>
+                        ) : (
+                          <button
+                            onClick={() => addItemToCart(design)}
+                            className="rounded-full p-2 bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-950 dark:hover:bg-slate-200 transition-all hover:scale-105 active:scale-95 shadow-sm"
+                            title="Add to cart"
+                          >
+                            <ShoppingCart className="h-4 w-4" />
+                          </button>
+                        )}
                       </div>
                     </div>
                   </div>

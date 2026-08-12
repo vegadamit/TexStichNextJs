@@ -414,7 +414,11 @@ export default function HomePage() {
                 return (
                   <div
                     key={design.id}
-                    className="group relative flex flex-col overflow-hidden rounded-2xl bg-white border border-slate-100 dark:bg-slate-900 dark:border-slate-800/50 hover:shadow-lg transition-all"
+                    className={`group relative flex flex-col overflow-hidden rounded-2xl bg-white border ${
+                      inCart
+                        ? "border-emerald-500/40 shadow-emerald-500/5 shadow-md ring-1 ring-emerald-500/20"
+                        : "border-slate-100 dark:border-slate-800/50"
+                    } dark:bg-slate-900 hover:shadow-lg transition-all`}
                   >
                     {/* Thumbnail */}
                     <Link href={`/design-detail?id=${design.id}`} className="relative aspect-square w-full overflow-hidden block">
@@ -426,6 +430,12 @@ export default function HomePage() {
                       <span className="absolute left-3 top-3 rounded bg-slate-950/70 backdrop-blur-xs px-2 py-0.5 text-[10px] font-bold text-white uppercase tracking-wider">
                         {design.code}
                       </span>
+                      {inCart && (
+                        <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-emerald-600/95 backdrop-blur-xs px-2 py-0.5 text-[10px] font-bold text-white uppercase tracking-wider shadow-sm border border-emerald-400/40">
+                          <Check className="h-3 w-3 stroke-[3]" />
+                          In Cart
+                        </span>
+                      )}
                     </Link>
 
                     {/* Meta info */}
@@ -471,16 +481,22 @@ export default function HomePage() {
                             >
                               <Download className="h-4 w-4" />
                             </button>
+                          ) : inCart ? (
+                            <Link
+                              href="/cart"
+                              className="rounded-full px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1 shadow-sm transition-all hover:scale-105 active:scale-95"
+                              title="In Cart — View Cart"
+                            >
+                              <ShoppingCart className="h-3.5 w-3.5" />
+                              <span>Go to Cart</span>
+                            </Link>
                           ) : (
                             <button
                               onClick={() => addItemToCart(design)}
-                              className={`rounded-full p-2 transition-colors ${
-                                inCart
-                                  ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/45 dark:text-emerald-400"
-                                  : "bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-950 dark:hover:bg-slate-200"
-                              }`}
+                              className="rounded-full p-2 bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-950 dark:hover:bg-slate-200 transition-all hover:scale-105 active:scale-95 shadow-sm"
+                              title="Add to cart"
                             >
-                              {inCart ? <Check className="h-4 w-4" /> : <ShoppingCart className="h-4 w-4" />}
+                              <ShoppingCart className="h-4 w-4" />
                             </button>
                           )}
                         </div>
@@ -499,13 +515,14 @@ export default function HomePage() {
           New Arrivals
         </h2>
 
-        <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {isLoading
-            ? Array.from({ length: 4 }).map((_, idx) => (
-                <div key={idx} className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800 bg-white dark:bg-slate-900">
+            ? Array.from({ length: 8 }).map((_, idx) => (
+                <div key={idx} className="flex flex-col rounded-2xl bg-white p-4 border border-slate-100 dark:bg-slate-900 dark:border-slate-800/50">
                   <Shimmer className="aspect-square w-full rounded-xl" />
-                  <Shimmer className="mt-4 h-4 w-2/3" />
-                  <Shimmer className="mt-2 h-3.5 w-1/3" />
+                  <Shimmer className="mt-4 h-4 w-1/3" />
+                  <Shimmer className="mt-2 h-5 w-3/4" />
+                  <Shimmer className="mt-4 h-6 w-full" />
                 </div>
               ))
             : newArrivals.map((design) => {
@@ -514,7 +531,11 @@ export default function HomePage() {
                 return (
                   <div
                     key={design.id}
-                    className="group relative flex flex-col overflow-hidden rounded-2xl bg-white border border-slate-100 dark:bg-slate-900 dark:border-slate-800/50 hover:shadow-lg transition-all"
+                    className={`group relative flex flex-col overflow-hidden rounded-2xl bg-white border ${
+                      inCart
+                        ? "border-emerald-500/40 shadow-emerald-500/5 shadow-md ring-1 ring-emerald-500/20"
+                        : "border-slate-100 dark:border-slate-800/50"
+                    } dark:bg-slate-900 hover:shadow-lg transition-all`}
                   >
                     {/* Thumbnail */}
                     <Link href={`/design-detail?id=${design.id}`} className="relative aspect-square w-full overflow-hidden block">
@@ -526,6 +547,12 @@ export default function HomePage() {
                       <span className="absolute left-3 top-3 rounded bg-slate-950/70 backdrop-blur-xs px-2 py-0.5 text-[10px] font-bold text-white uppercase tracking-wider">
                         {design.code}
                       </span>
+                      {inCart && (
+                        <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-emerald-600/95 backdrop-blur-xs px-2 py-0.5 text-[10px] font-bold text-white uppercase tracking-wider shadow-sm border border-emerald-400/40">
+                          <Check className="h-3 w-3 stroke-[3]" />
+                          In Cart
+                        </span>
+                      )}
                     </Link>
 
                     {/* Meta info */}
@@ -571,21 +598,26 @@ export default function HomePage() {
                             >
                               <Download className="h-4 w-4" />
                             </button>
+                          ) : inCart ? (
+                            <Link
+                              href="/cart"
+                              className="rounded-full px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1 shadow-sm transition-all hover:scale-105 active:scale-95"
+                              title="In Cart — View Cart"
+                            >
+                              <ShoppingCart className="h-3.5 w-3.5" />
+                              <span>Go to Cart</span>
+                            </Link>
                           ) : (
                             <button
                               onClick={() => addItemToCart(design)}
-                              className={`rounded-full p-2 transition-colors ${
-                                inCart
-                                  ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/45 dark:text-emerald-400"
-                                  : "bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-950 dark:hover:bg-slate-200"
-                              }`}
+                              className="rounded-full p-2 bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-950 dark:hover:bg-slate-200 transition-all hover:scale-105 active:scale-95 shadow-sm"
+                              title="Add to cart"
                             >
-                              {inCart ? <Check className="h-4 w-4" /> : <ShoppingCart className="h-4 w-4" />}
+                              <ShoppingCart className="h-4 w-4" />
                             </button>
                           )}
                         </div>
                       </div>
-
                     </div>
                   </div>
                 );

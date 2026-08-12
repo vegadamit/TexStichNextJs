@@ -11,9 +11,21 @@ export const Footer: React.FC = () => {
           
           {/* Logo & Description */}
           <div className="md:col-span-2">
-            <span className="text-xl font-bold tracking-wider text-white">
-              TEXSTITCH
-            </span>
+            <Link href="/home" className="inline-block">
+              <img
+                src="/assets/png/textstich_full_logo.png"
+                alt="TexStitch Logo"
+                className="h-9 w-auto object-contain hover:opacity-90 transition-opacity"
+                onError={(e) => {
+                  (e.target as any).style.display = "none";
+                  const fallback = (e.target as any).nextElementSibling;
+                  if (fallback) fallback.style.display = "block";
+                }}
+              />
+              <span className="hidden text-xl font-bold tracking-wider text-white">
+                TEXSTITCH
+              </span>
+            </Link>
             <p className="mt-4 max-w-xs text-sm leading-6">
               Your source for premium embroidery designs. Crafted with precision for flat, sequin, cording, and chain stitch embroidery machines.
             </p>

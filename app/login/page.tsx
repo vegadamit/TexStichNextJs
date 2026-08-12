@@ -69,19 +69,20 @@ export default function LoginPage() {
         <div className="absolute -left-20 -bottom-20 w-96 h-96 rounded-full bg-[#169c8f]/20 blur-3xl opacity-70" />
         <div className="absolute right-10 top-1/4 w-96 h-96 rounded-full bg-[#f4a300]/10 blur-3xl opacity-30 animate-pulse" />
         
-        {/* Logo/Brand at top wrapped in white card for proper visibility */}
-        <div className="relative z-10 flex">
-          <Link href="/home" className="inline-flex bg-white rounded-xl px-5 py-3 hover:bg-slate-50 transition-all duration-200 shadow-md">
+        {/* Logo/Brand at top */}
+        <div className="relative z-10 flex items-center">
+          <Link href="/home" className="inline-flex items-center gap-2 group transition-transform duration-200 hover:scale-105">
             <img
               src="/assets/png/textstich_full_logo.png"
               alt="TexStitch Logo"
-              className="h-9 sm:h-11 w-auto object-contain"
+              className="h-10 sm:h-12 w-auto object-contain brightness-0 invert drop-shadow-md"
               onError={(e) => {
                 (e.target as any).style.display = "none";
-                (e.target as any).nextSibling.style.display = "block";
+                const fallback = (e.target as any).nextElementSibling;
+                if (fallback) fallback.style.display = "block";
               }}
             />
-            <span className="hidden text-xl font-bold tracking-wider text-slate-900">
+            <span className="hidden text-2xl font-black tracking-wider text-white">
               TEXSTITCH
             </span>
           </Link>

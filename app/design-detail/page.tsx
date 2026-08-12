@@ -476,17 +476,23 @@ function DesignDetailContent() {
               ) : (
                 /* Checkout buttons */
                 <div className="flex gap-3">
-                  <button
-                    onClick={() => addItemToCart(design)}
-                    className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-full font-bold transition-all shadow-md ${
-                      inCart
-                        ? "bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"
-                        : "bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-950 dark:hover:bg-slate-200"
-                    }`}
-                  >
-                    <ShoppingCart className="h-5 w-5" />
-                    {inCart ? "In Cart" : "Add to Cart"}
-                  </button>
+                  {inCart ? (
+                    <Link
+                      href="/cart"
+                      className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full font-bold bg-emerald-600 text-white hover:bg-emerald-500 transition-all shadow-md"
+                    >
+                      <ShoppingCart className="h-5 w-5" />
+                      Go to Cart
+                    </Link>
+                  ) : (
+                    <button
+                      onClick={() => addItemToCart(design)}
+                      className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full font-bold bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-950 dark:hover:bg-slate-200 transition-all shadow-md"
+                    >
+                      <ShoppingCart className="h-5 w-5" />
+                      Add to Cart
+                    </button>
+                  )}
 
                   <button
                     onClick={() => {
