@@ -134,16 +134,6 @@ export default function CartPage() {
                     <div className="flex-1 min-w-0 text-center sm:text-left">
                       <h4 className="font-bold text-slate-800 dark:text-slate-200 truncate">{item.title}</h4>
                       <p className="text-xs text-slate-400 mt-0.5">Formats: {item.formats.join(", ")}</p>
-                      
-                      {/* License selection */}
-                      <select
-                        value={selectedLicenses[item.id] || item.license || "Personal & Commercial"}
-                        onChange={(e) => updateLicense(item.id, e.target.value)}
-                        className="mt-2 text-xs bg-slate-50 border border-slate-200 rounded-md py-1 px-2 text-slate-600 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 outline-none"
-                      >
-                        <option value="Personal & Commercial">Personal & Commercial License</option>
-                        <option value="Exclusive Rights">Exclusive Digital Rights License</option>
-                      </select>
                     </div>
 
                     <div className="flex items-center gap-4">

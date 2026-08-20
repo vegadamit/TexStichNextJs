@@ -10,7 +10,7 @@ export default function FaqPage() {
   const faqs = [
     {
       q: "What file formats will I receive in the download zip package?",
-      a: "Every design package includes EMB, DST, JEF, PES, VIP, VP3, XXX, HUS, and SEW formats. This ensures complete compatibility across all major multi-head and home machines.",
+      a: "Every design package includes EMB, DST, JEF, PES, VIP, PEC, VP3, XXX, HUS, SEW, and DHP formats. This ensures complete compatibility across all major multi-head and home machines.",
     },
     {
       q: "Can I modify these designs for my clients?",

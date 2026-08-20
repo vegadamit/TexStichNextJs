@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { X } from "lucide-react";
 
 // ================= SHIMMER LOADER =================
@@ -27,11 +27,16 @@ export const NetworkImage: React.FC<NetworkImageProps> = ({
   const [imageSrc, setImageSrc] = useState<string>(src || fallbackSrc);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isError, setIsError] = useState<boolean>(false);
+  const imgRef = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
     if (src) {
       setImageSrc(src);
-      setIsLoading(true);
+      if (imgRef.current && imgRef.current.complete) {
+        setIsLoading(false);
+      } else {
+        setIsLoading(true);
+      }
       setIsError(false);
     } else {
       setImageSrc(fallbackSrc);
@@ -39,16 +44,23 @@ export const NetworkImage: React.FC<NetworkImageProps> = ({
     }
   }, [src, fallbackSrc]);
 
+  const isContain = className.includes("object-contain");
+  const fitClass = isContain ? "object-contain" : "object-cover";
+  const cleanClassName = className
+    .replace(/\bobject-contain\b/g, "")
+    .replace(/\bobject-cover\b/g, "");
+
   return (
-    <div className={`relative overflow-hidden ${className}`}>
+    <div className={`relative overflow-hidden ${cleanClassName}`}>
       {isLoading && (
         <Shimmer className="absolute inset-0 w-full h-full z-10" />
       )}
       <img
+        ref={imgRef}
         {...props}
         src={imageSrc}
         alt={alt}
-        className={`w-full h-full object-cover transition-opacity duration-300 ${
+        className={`w-full h-full ${fitClass} transition-opacity duration-300 ${
           isLoading ? "opacity-0" : "opacity-100"
         }`}
         onLoad={() => setIsLoading(false)}

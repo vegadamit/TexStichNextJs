@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { collection, getDocs, query, where, orderBy } from "firebase/firestore";
+import { collection, getDocs, query, where, orderBy, limit } from "firebase/firestore";
 import { db } from "@/firebase/firebaseClient";
 import { DesignModel } from "@/models/design";
 import { CategoryModel } from "@/models/category";
@@ -90,33 +90,33 @@ export default function HomePage() {
     const loadHomeData = async () => {
       setIsLoading(true);
 
-      // 1. Fetch categories
+      // 1. Fetch categories & subcategories concurrently
       try {
         const catSnap = await getDocs(collection(db, "categories"));
-        const tempCategories: CategoryModel[] = [];
-        
-        for (const doc of catSnap.docs) {
-          const data = doc.data();
-          let subs: any[] = [];
-          
-          try {
-            const subSnap = await getDocs(collection(db, "categories", doc.id, "subcategories"));
-            subs = subSnap.docs.map((sDoc) => ({
-              id: sDoc.id,
-              name: sDoc.data().name || "",
-              imageUrl: sDoc.data().imageUrl || "",
-            }));
-          } catch (subErr) {
-            console.error(`Error loading subcategories for ${doc.id}:`, subErr);
-          }
+        const tempCategories = await Promise.all(
+          catSnap.docs.map(async (doc) => {
+            const data = doc.data();
+            let subs: any[] = [];
+            
+            try {
+              const subSnap = await getDocs(collection(db, "categories", doc.id, "subcategories"));
+              subs = subSnap.docs.map((sDoc) => ({
+                id: sDoc.id,
+                name: sDoc.data().name || "",
+                imageUrl: sDoc.data().imageUrl || "",
+              }));
+            } catch (subErr) {
+              console.error(`Error loading subcategories for ${doc.id}:`, subErr);
+            }
 
-          tempCategories.push({
-            id: doc.id,
-            name: data.name || "",
-            imageUrl: data.imageUrl || "",
-            subCategories: subs,
-          });
-        }
+            return {
+              id: doc.id,
+              name: data.name || "",
+              imageUrl: data.imageUrl || "",
+              subCategories: subs,
+            };
+          })
+        );
         setCategories(tempCategories);
 
         if (tempCategories.length > 0) {
@@ -158,13 +158,27 @@ export default function HomePage() {
         console.error("Error loading banners: ", e);
       }
 
-      // 3. Fetch designs
+      // 3. Fetch designs (bestsellers and new arrivals with limits to optimize data payload)
       try {
-        const designSnap = await getDocs(collection(db, "designs"));
-        const tempDesigns: DesignModel[] = [];
-        designSnap.forEach((doc) => {
+        const bestsellingQuery = query(
+          collection(db, "designs"),
+          orderBy("sales", "desc"),
+          limit(50)
+        );
+        const newArrivalsQuery = query(
+          collection(db, "designs"),
+          orderBy("createdAt", "desc"),
+          limit(30)
+        );
+
+        const [bestsellingSnap, newArrivalsSnap] = await Promise.all([
+          getDocs(bestsellingQuery),
+          getDocs(newArrivalsQuery),
+        ]);
+
+        const mapDocToDesign = (doc: any): DesignModel => {
           const data = doc.data();
-          tempDesigns.push({
+          return {
             id: doc.id,
             code: data.code || "",
             name: data.name || "",
@@ -189,18 +203,19 @@ export default function HomePage() {
             averageRating: data.averageRating || 5,
             totalReviews: data.totalReviews || 0,
             isFree: data.isFree ?? (Number(data.price) === 0),
-          });
-        });
+          };
+        };
 
-        const published = tempDesigns.filter(d => d.status === "Published" && d.code && d.code !== "undefined" && d.code !== "-" && d.name && d.name !== "undefined" && d.name !== "-");
+        const bestsellingList = bestsellingSnap.docs
+          .map(mapDocToDesign)
+          .filter(d => d.status === "Published" && d.code && d.code !== "undefined" && d.code !== "-" && d.name && d.name !== "undefined" && d.name !== "-");
 
-        const sortedBestsellers = [...published].sort((a, b) => b.sales - a.sales);
-        setBestsellingDesigns(sortedBestsellers);
+        const newArrivalsList = newArrivalsSnap.docs
+          .map(mapDocToDesign)
+          .filter(d => d.status === "Published" && d.code && d.code !== "undefined" && d.code !== "-" && d.name && d.name !== "undefined" && d.name !== "-");
 
-        const sortedNewArrivals = [...published].sort((a, b) => {
-          return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
-        });
-        setNewArrivals(sortedNewArrivals.slice(0, 8));
+        setBestsellingDesigns(bestsellingList);
+        setNewArrivals(newArrivalsList.slice(0, 8));
       } catch (e) {
         console.error("Error loading designs: ", e);
       }
@@ -295,9 +310,9 @@ export default function HomePage() {
           </form>
 
           {/* Formats Tags */}
-          <div className="mt-6 flex flex-wrap justify-center gap-2 text-xs text-slate-400">
+          <div className="mt-6 flex flex-wrap justify-center items-center gap-2 text-xs text-slate-400">
             <span>Supported Formats:</span>
-            {["EMB", "DST", "JEF", "PES", "VIP", "XXX", "HUS"].map((fmt) => (
+            {["EMB", "DST", "JEF", "PES", "VIP", "PEC", "VP3", "XXX", "HUS", "SEW", "DHP"].map((fmt) => (
               <span key={fmt} className="rounded-md bg-slate-800 px-2 py-0.5 text-slate-300 font-semibold">
                 {fmt}
               </span>
@@ -309,7 +324,7 @@ export default function HomePage() {
       {/* Promos Carousel */}
       {banners.length > 0 && (
         <section className="mx-auto mt-8 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-2xl bg-slate-100 dark:bg-slate-900 aspect-[21/9] sm:aspect-[3/1] max-h-72 shadow-md">
+          <div className="relative overflow-hidden rounded-2xl bg-slate-100 dark:bg-slate-900 w-full h-48 sm:h-72 shadow-md">
             {banners[currentBannerIndex].linkUrl ? (
               <Link href={banners[currentBannerIndex].linkUrl} className="block w-full h-full">
                 <NetworkImage
@@ -399,114 +414,130 @@ export default function HomePage() {
         </div>
 
         {/* Bestseller Grid */}
-        <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {isLoading
-            ? Array.from({ length: 4 }).map((_, idx) => (
-                <div key={idx} className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800 bg-white dark:bg-slate-900">
-                  <Shimmer className="aspect-square w-full rounded-xl" />
-                  <Shimmer className="mt-4 h-4 w-2/3" />
-                  <Shimmer className="mt-2 h-3.5 w-1/3" />
-                </div>
-              ))
-            : getFilteredBestsellers().map((design) => {
-                const inCart = cartItems.some((item) => item.id === design.id);
-                const canDownload = design.isFree || design.price === 0;
-                return (
-                  <div
-                    key={design.id}
-                    className={`group relative flex flex-col overflow-hidden rounded-2xl bg-white border ${
-                      inCart
-                        ? "border-emerald-500/40 shadow-emerald-500/5 shadow-md ring-1 ring-emerald-500/20"
-                        : "border-slate-100 dark:border-slate-800/50"
-                    } dark:bg-slate-900 hover:shadow-lg transition-all`}
-                  >
-                    {/* Thumbnail */}
-                    <Link href={`/design-detail?id=${design.id}`} className="relative aspect-square w-full overflow-hidden block">
-                      <NetworkImage
-                        src={design.image}
-                        alt={design.name}
-                        className="absolute inset-0 h-full w-full object-contain group-hover:scale-105 transition-transform duration-500"
-                      />
-                      <span className="absolute left-3 top-3 rounded bg-slate-950/70 backdrop-blur-xs px-2 py-0.5 text-[10px] font-bold text-white uppercase tracking-wider">
-                        {design.code}
-                      </span>
-                      {inCart && (
-                        <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-emerald-600/95 backdrop-blur-xs px-2 py-0.5 text-[10px] font-bold text-white uppercase tracking-wider shadow-sm border border-emerald-400/40">
-                          <Check className="h-3 w-3 stroke-[3]" />
-                          In Cart
+        {!isLoading && getFilteredBestsellers().length === 0 ? (
+          <div className="mt-8 flex flex-col items-center justify-center py-16 px-4 text-center rounded-3xl bg-white border border-slate-200/60 dark:bg-slate-900 dark:border-slate-800/50 shadow-sm">
+            <span className="text-4xl mb-3 animate-pulse">✨</span>
+            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200">No Bestselling Designs Found</h3>
+            <p className="mt-2 text-xs text-slate-400 dark:text-slate-500 max-w-sm">
+              We couldn't find any bestselling designs in the "{selectedTab}" category right now. Explore another category or show all designs!
+            </p>
+            <button
+              onClick={() => setSelectedTab("All")}
+              className="mt-6 rounded-full bg-slate-900 px-5 py-2.5 text-xs font-bold text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-950 dark:hover:bg-slate-200 transition-colors shadow-sm"
+            >
+              Show All Designs
+            </button>
+          </div>
+        ) : (
+          <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            {isLoading
+              ? Array.from({ length: 4 }).map((_, idx) => (
+                  <div key={idx} className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800 bg-white dark:bg-slate-900">
+                    <Shimmer className="aspect-square w-full rounded-xl" />
+                    <Shimmer className="mt-4 h-4 w-2/3" />
+                    <Shimmer className="mt-2 h-3.5 w-1/3" />
+                  </div>
+                ))
+              : getFilteredBestsellers().map((design) => {
+                  const inCart = cartItems.some((item) => item.id === design.id);
+                  const canDownload = design.isFree || design.price === 0;
+                  return (
+                    <div
+                      key={design.id}
+                      className={`group relative flex flex-col overflow-hidden rounded-2xl bg-white border ${
+                        inCart
+                          ? "border-emerald-500/40 shadow-emerald-500/5 shadow-md ring-1 ring-emerald-500/20"
+                          : "border-slate-100 dark:border-slate-800/50"
+                      } dark:bg-slate-900 hover:shadow-lg transition-all`}
+                    >
+                      {/* Thumbnail */}
+                      <Link href={`/design-detail?id=${design.id}`} className="relative aspect-square w-full overflow-hidden block">
+                        <NetworkImage
+                          src={design.image}
+                          alt={design.name}
+                          className="absolute inset-0 h-full w-full object-contain group-hover:scale-105 transition-transform duration-500"
+                        />
+                        <span className="absolute left-3 top-3 rounded bg-slate-950/70 backdrop-blur-xs px-2 py-0.5 text-[10px] font-bold text-white uppercase tracking-wider">
+                          {design.code}
                         </span>
-                      )}
-                    </Link>
-
-                    {/* Meta info */}
-                    <div className="flex flex-1 flex-col p-4">
-                      <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest">
-                        {design.designType || "Embroidery"}
-                      </span>
-                      <Link
-                        href={`/design-detail?id=${design.id}`}
-                        className="mt-1 text-sm font-bold text-slate-800 dark:text-slate-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors line-clamp-1"
-                      >
-                        {design.name}
+                        {inCart && (
+                          <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-emerald-600/95 backdrop-blur-xs px-2 py-0.5 text-[10px] font-bold text-white uppercase tracking-wider shadow-sm border border-emerald-400/40">
+                            <Check className="h-3 w-3 stroke-[3]" />
+                            In Cart
+                          </span>
+                        )}
                       </Link>
 
-                      <div className="mt-1.5 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                        <span>{design.stitches.toLocaleString()} stitches</span>
-                        <span>{design.area}</span>
-                      </div>
-
-                      <div className="mt-4 flex items-center justify-between border-t border-slate-50 dark:border-slate-800/50 pt-3">
-                        <span className="text-base font-extrabold text-slate-900 dark:text-white">
-                          {design.price > 0 ? `INR ${design.price.toFixed(2)}` : "Free"}
+                      {/* Meta info */}
+                      <div className="flex flex-1 flex-col p-4">
+                        <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest">
+                          {design.designType || "Embroidery"}
                         </span>
-                        
-                        {/* Actions */}
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            onClick={() => toggleWishlist(design)}
-                            className="rounded-full p-2 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 transition-colors"
-                          >
-                            <Heart
-                              className={`h-4.5 w-4.5 ${
-                                isWishlisted(design.id) ? "fill-red-500 text-red-500" : ""
-                              }`}
-                            />
-                          </button>
+                        <Link
+                          href={`/design-detail?id=${design.id}`}
+                          className="mt-1 text-sm font-bold text-slate-800 dark:text-slate-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors line-clamp-1"
+                        >
+                          {design.name}
+                        </Link>
 
-                          {canDownload ? (
-                            <button
-                              onClick={(e) => handleDownload(design, e)}
-                              className="rounded-full p-2 bg-emerald-600 text-white hover:bg-emerald-500 transition-colors"
-                              title="Download design files directly"
-                            >
-                              <Download className="h-4 w-4" />
-                            </button>
-                          ) : inCart ? (
-                            <Link
-                              href="/cart"
-                              className="rounded-full px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1 shadow-sm transition-all hover:scale-105 active:scale-95"
-                              title="In Cart — View Cart"
-                            >
-                              <ShoppingCart className="h-3.5 w-3.5" />
-                              <span>Go to Cart</span>
-                            </Link>
-                          ) : (
-                            <button
-                              onClick={() => addItemToCart(design)}
-                              className="rounded-full p-2 bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-950 dark:hover:bg-slate-200 transition-all hover:scale-105 active:scale-95 shadow-sm"
-                              title="Add to cart"
-                            >
-                              <ShoppingCart className="h-4 w-4" />
-                            </button>
-                          )}
+                        <div className="mt-1.5 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                          <span>{design.stitches.toLocaleString()} stitches</span>
+                          <span>{design.area}</span>
                         </div>
-                      </div>
 
+                        <div className="mt-4 flex items-center justify-between border-t border-slate-50 dark:border-slate-800/50 pt-3">
+                          <span className="text-base font-extrabold text-slate-900 dark:text-white">
+                            {design.price > 0 ? `INR ${design.price.toFixed(2)}` : "Free"}
+                          </span>
+                          
+                          {/* Actions */}
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              onClick={() => toggleWishlist(design)}
+                              className="rounded-full p-2 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 transition-colors"
+                            >
+                              <Heart
+                                className={`h-4.5 w-4.5 ${
+                                  isWishlisted(design.id) ? "fill-red-500 text-red-500" : ""
+                                }`}
+                              />
+                            </button>
+
+                            {canDownload ? (
+                              <button
+                                onClick={(e) => handleDownload(design, e)}
+                                className="rounded-full p-2 bg-emerald-600 text-white hover:bg-emerald-500 transition-colors"
+                                title="Download design files directly"
+                              >
+                                <Download className="h-4 w-4" />
+                              </button>
+                            ) : inCart ? (
+                              <Link
+                                href="/cart"
+                                className="rounded-full px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1 shadow-sm transition-all hover:scale-105 active:scale-95"
+                                title="In Cart — View Cart"
+                              >
+                                <ShoppingCart className="h-3.5 w-3.5" />
+                                <span>Go to Cart</span>
+                              </Link>
+                            ) : (
+                              <button
+                                onClick={() => addItemToCart(design)}
+                                className="rounded-full p-2 bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-950 dark:hover:bg-slate-200 transition-all hover:scale-105 active:scale-95 shadow-sm"
+                                title="Add to cart"
+                              >
+                                <ShoppingCart className="h-4 w-4" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
-        </div>
+                  );
+                })}
+          </div>
+        )}
       </section>
 
       {/* New Arrivals */}
@@ -515,17 +546,26 @@ export default function HomePage() {
           New Arrivals
         </h2>
 
-        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {isLoading
-            ? Array.from({ length: 8 }).map((_, idx) => (
-                <div key={idx} className="flex flex-col rounded-2xl bg-white p-4 border border-slate-100 dark:bg-slate-900 dark:border-slate-800/50">
-                  <Shimmer className="aspect-square w-full rounded-xl" />
-                  <Shimmer className="mt-4 h-4 w-1/3" />
-                  <Shimmer className="mt-2 h-5 w-3/4" />
-                  <Shimmer className="mt-4 h-6 w-full" />
-                </div>
-              ))
-            : newArrivals.map((design) => {
+        {!isLoading && newArrivals.length === 0 ? (
+          <div className="mt-8 flex flex-col items-center justify-center py-16 px-4 text-center rounded-3xl bg-white border border-slate-200/60 dark:bg-slate-900 dark:border-slate-800/50 shadow-sm">
+            <span className="text-4xl mb-3 animate-pulse">✨</span>
+            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200">No New Arrivals Found</h3>
+            <p className="mt-2 text-xs text-slate-400 dark:text-slate-500 max-w-sm">
+              We couldn't find any new arrival designs right now. Please check back later!
+            </p>
+          </div>
+        ) : (
+          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {isLoading
+              ? Array.from({ length: 8 }).map((_, idx) => (
+                  <div key={idx} className="flex flex-col rounded-2xl bg-white p-4 border border-slate-100 dark:bg-slate-900 dark:border-slate-800/50">
+                    <Shimmer className="aspect-square w-full rounded-xl" />
+                    <Shimmer className="mt-4 h-4 w-1/3" />
+                    <Shimmer className="mt-2 h-5 w-3/4" />
+                    <Shimmer className="mt-4 h-6 w-full" />
+                  </div>
+                ))
+              : newArrivals.map((design) => {
                 const inCart = cartItems.some((item) => item.id === design.id);
                 const canDownload = design.isFree || design.price === 0;
                 return (
@@ -622,7 +662,8 @@ export default function HomePage() {
                   </div>
                 );
               })}
-        </div>
+          </div>
+        )}
       </section>
 
       <Footer />

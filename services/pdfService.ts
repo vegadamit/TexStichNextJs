@@ -2,11 +2,38 @@ import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { OrderModel } from "@/models/order";
 
-export const generateInvoicePdf = (
+const loadLogoImage = (): Promise<HTMLImageElement | null> => {
+  return new Promise((resolve) => {
+    if (typeof window === "undefined") {
+      resolve(null);
+      return;
+    }
+    const img = new Image();
+    img.src = "/assets/png/textstich_full_logo.png";
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+  });
+};
+
+const formatPaymentMethod = (method: string): string => {
+  const m = (method || "Razorpay").toLowerCase();
+  if (m.includes("card")) return "CARD";
+  if (m.includes("upi")) return "UPI";
+  if (m.includes("netbanking")) return "NETBANKING";
+  if (m.includes("wallet")) return "WALLET";
+  if (m.includes("mock") || m.includes("test") || m.includes("sandbox") || m.includes("fallback")) {
+    if (m.includes("card")) return "CARD (TEST)";
+    if (m.includes("upi")) return "UPI (TEST)";
+    return "CARD/UPI (TEST)";
+  }
+  return method.toUpperCase();
+};
+
+export const generateInvoicePdf = async (
   order: OrderModel,
   userName: string,
   userEmail: string
-): void => {
+): Promise<void> => {
   const doc = new jsPDF() as any;
 
   const invId = order.id.replace("ORD-", "INV-");
@@ -22,11 +49,23 @@ export const generateInvoicePdf = (
   const slate200: [number, number, number] = [226, 232, 240]; // #E2E8F0
   const emerald700: [number, number, number] = [4, 120, 87]; // #047857
 
-  // Add branding header
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(22);
-  doc.setTextColor(slate800[0], slate800[1], slate800[2]);
-  doc.text("TEXSTITCH", 15, 25);
+  // Load and draw branding logo image
+  let logoImg: HTMLImageElement | null = null;
+  try {
+    logoImg = await loadLogoImage();
+  } catch (e) {
+    console.error("Failed to load invoice logo image", e);
+  }
+
+  if (logoImg) {
+    doc.addImage(logoImg, "PNG", 15, 14, 45, 12);
+  } else {
+    // Fallback to text branding
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(22);
+    doc.setTextColor(slate800[0], slate800[1], slate800[2]);
+    doc.text("TEXSTITCH", 15, 25);
+  }
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
@@ -87,7 +126,7 @@ export const generateInvoicePdf = (
 
   doc.setFont("helvetica", "normal");
   doc.setTextColor(slate700[0], slate700[1], slate700[2]);
-  doc.text((order.paymentMethod || "Razorpay").toUpperCase(), 195, nextY + 5, { align: "right" });
+  doc.text(formatPaymentMethod(order.paymentMethod), 195, nextY + 5, { align: "right" });
 
   nextY += 15;
 

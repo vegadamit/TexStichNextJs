@@ -187,7 +187,7 @@ export default function SignupPage() {
                   placeholder="John Doe"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 p-3 pl-10 text-sm text-slate-900 bg-slate-50 focus:bg-white dark:border-slate-800 dark:bg-slate-955 dark:text-slate-100 dark:focus:bg-slate-950 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 outline-none transition-all duration-200"
+                  className="w-full rounded-xl border border-slate-200 p-3 pl-10 text-sm text-slate-900 bg-slate-50 focus:bg-white dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:focus:bg-slate-950 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 outline-none transition-all duration-200"
                 />
                 <User className="absolute left-3.5 top-3.5 h-4.5 w-4.5 text-slate-400 dark:text-slate-500 transition-colors" />
               </div>
@@ -205,7 +205,7 @@ export default function SignupPage() {
                   placeholder="name@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 p-3 pl-10 text-sm text-slate-900 bg-slate-50 focus:bg-white dark:border-slate-800 dark:bg-slate-955 dark:text-slate-100 dark:focus:bg-slate-950 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 outline-none transition-all duration-200"
+                  className="w-full rounded-xl border border-slate-200 p-3 pl-10 text-sm text-slate-900 bg-slate-50 focus:bg-white dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:focus:bg-slate-950 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 outline-none transition-all duration-200"
                 />
                 <Mail className="absolute left-3.5 top-3.5 h-4.5 w-4.5 text-slate-400 dark:text-slate-500 transition-colors" />
               </div>
@@ -223,7 +223,7 @@ export default function SignupPage() {
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 p-3 pl-10 text-sm text-slate-900 bg-slate-50 focus:bg-white dark:border-slate-800 dark:bg-slate-955 dark:text-slate-100 dark:focus:bg-slate-950 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 outline-none transition-all duration-200"
+                  className="w-full rounded-xl border border-slate-200 p-3 pl-10 text-sm text-slate-900 bg-slate-50 focus:bg-white dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:focus:bg-slate-950 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 outline-none transition-all duration-200"
                 />
                 <Lock className="absolute left-3.5 top-3.5 h-4.5 w-4.5 text-slate-400 dark:text-slate-500 transition-colors" />
               </div>
@@ -241,7 +241,7 @@ export default function SignupPage() {
                   placeholder="••••••••"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 p-3 pl-10 text-sm text-slate-900 bg-slate-50 focus:bg-white dark:border-slate-800 dark:bg-slate-955 dark:text-slate-100 dark:focus:bg-slate-950 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 outline-none transition-all duration-200"
+                  className="w-full rounded-xl border border-slate-200 p-3 pl-10 text-sm text-slate-900 bg-slate-50 focus:bg-white dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:focus:bg-slate-950 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 outline-none transition-all duration-200"
                 />
                 <Lock className="absolute left-3.5 top-3.5 h-4.5 w-4.5 text-slate-400 dark:text-slate-500 transition-colors" />
               </div>

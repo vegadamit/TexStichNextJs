@@ -8,6 +8,7 @@ import {
   signOut as firebaseSignOut,
   sendPasswordResetEmail,
   signInWithPopup,
+  signInWithRedirect,
   GoogleAuthProvider,
   updateProfile,
   onAuthStateChanged,
@@ -147,7 +148,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setLoading(true);
     try {
       const provider = new GoogleAuthProvider();
-      const cred = await signInWithPopup(auth, provider);
+      let cred;
+      try {
+        cred = await signInWithPopup(auth, provider);
+      } catch (popupErr: any) {
+        console.warn("Google signInWithPopup failed, falling back to signInWithRedirect:", popupErr);
+        if (
+          popupErr.code === "auth/popup-blocked" ||
+          popupErr.code === "auth/operation-not-supported-in-this-environment" ||
+          popupErr.code === "auth/popup-closed-by-user" ||
+          (typeof navigator !== "undefined" && /webview|wv|ipod|iphone|ipad|android/i.test(navigator.userAgent))
+        ) {
+          await signInWithRedirect(auth, provider);
+          return; // Stop execution as browser redirects
+        }
+        throw popupErr;
+      }
+
       const currentUser = cred.user;
       
       const docRef = doc(db, "users", currentUser.uid);

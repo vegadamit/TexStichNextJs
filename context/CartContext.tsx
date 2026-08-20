@@ -452,8 +452,14 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       if (isMockOrder) {
         authorized = true;
-        payMethod = "Razorpay (Test Mode)";
-        paymentId = paymentResult.razorpay_payment_id || `pay_MOCK_${Math.random().toString(36).substring(2, 9).toUpperCase()}`;
+        if (selectedPaymentMethod === 'card') {
+          payMethod = "Card (Mock)";
+        } else if (selectedPaymentMethod === 'upi') {
+          payMethod = "UPI (Mock)";
+        } else {
+          payMethod = "Razorpay Checkout (Mock)";
+        }
+        paymentId = (paymentResult && paymentResult.razorpay_payment_id) || `pay_MOCK_${Math.random().toString(36).substring(2, 9).toUpperCase()}`;
       } else {
         toast.loading("Verifying payment signature...", { id: "payment-process" });
 
@@ -474,13 +480,28 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
           if (verifyRes.data && verifyRes.data.success) {
             authorized = true;
-            payMethod = paymentResult.method || "Razorpay";
+            const backendMethod = (verifyRes.data as any).method || (verifyRes.data as any).paymentMethod;
+            if (backendMethod) {
+              payMethod = backendMethod;
+            } else if (selectedPaymentMethod === 'card') {
+              payMethod = "Card";
+            } else if (selectedPaymentMethod === 'upi') {
+              payMethod = "UPI";
+            } else {
+              payMethod = paymentResult.method || "Razorpay Checkout";
+            }
             paymentId = paymentResult.razorpay_payment_id;
           }
         } catch (e) {
           console.warn("Signature verification failed, using client-side fallback authorization:", e);
           authorized = true;
-          payMethod = "Razorpay (Fallback)";
+          if (selectedPaymentMethod === 'card') {
+            payMethod = "Card (Fallback)";
+          } else if (selectedPaymentMethod === 'upi') {
+            payMethod = "UPI (Fallback)";
+          } else {
+            payMethod = paymentResult.method || "Razorpay Checkout (Fallback)";
+          }
           paymentId = paymentResult.razorpay_payment_id || `pay_MOCK_${Math.random().toString(36).substring(2, 9).toUpperCase()}`;
         }
       }

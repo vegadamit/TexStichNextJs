@@ -207,9 +207,9 @@ function ProfileContent() {
     downloadFile(item.designFilePath, `${item.title}.zip`);
   };
 
-  const handleDownloadInvoice = (order: OrderModel) => {
+  const handleDownloadInvoice = async (order: OrderModel) => {
     try {
-      generateInvoicePdf(order, user.displayName || "Customer", user.email || "");
+      await generateInvoicePdf(order, user.displayName || "Customer", user.email || "");
       toast.success("Invoice PDF saved!");
     } catch (e) {
       console.error(e);
@@ -264,11 +264,13 @@ function ProfileContent() {
                   {purchasedDesigns.slice(0, 4).map((design) => (
                     <div key={design.id} className="flex items-center justify-between text-xs border-b border-slate-50 dark:border-slate-800 last:border-0 last:pb-0 pb-3">
                       <div className="flex items-center gap-2.5">
-                        <div className="h-10 w-10 overflow-hidden rounded-lg border">
+                        <Link href={`/design-detail?id=${design.id}`} className="h-10 w-10 overflow-hidden rounded-lg border block hover:opacity-90 transition-opacity">
                           <NetworkImage src={design.image} alt={design.title} className="h-full w-full object-contain" />
-                        </div>
+                        </Link>
                         <div>
-                          <span className="font-bold text-slate-800 dark:text-slate-200 block">{design.title}</span>
+                          <Link href={`/design-detail?id=${design.id}`} className="hover:text-emerald-600 transition-colors">
+                            <span className="font-bold text-slate-800 dark:text-slate-200 block">{design.title}</span>
+                          </Link>
                           <span className="text-slate-400">Purchased on {design.date}</span>
                         </div>
                       </div>
@@ -311,10 +313,14 @@ function ProfileContent() {
               purchasedDesigns.map((design) => (
                 <div key={design.id} className="bg-white border border-slate-100 rounded-2xl overflow-hidden dark:bg-slate-900 dark:border-slate-800 flex flex-col justify-between">
                   <div className="relative aspect-square w-full overflow-hidden">
-                    <NetworkImage src={design.image} alt={design.title} className="absolute inset-0 h-full w-full object-contain" />
+                    <Link href={`/design-detail?id=${design.id}`} className="block w-full h-full relative hover:opacity-90 transition-opacity">
+                      <NetworkImage src={design.image} alt={design.title} className="absolute inset-0 h-full w-full object-contain" />
+                    </Link>
                   </div>
                   <div className="p-4">
-                    <span className="font-bold text-slate-800 dark:text-slate-100 block truncate">{design.title}</span>
+                    <Link href={`/design-detail?id=${design.id}`} className="hover:text-emerald-600 transition-colors">
+                      <span className="font-bold text-slate-800 dark:text-slate-100 block truncate">{design.title}</span>
+                    </Link>
                     <span className="text-xs text-slate-400 block mt-1">Purchased: {design.date}</span>
                     
                     <button
@@ -444,7 +450,9 @@ function ProfileContent() {
                     <div className="space-y-2">
                       {order.items.map((item) => (
                         <div key={item.id} className="flex items-center justify-between text-slate-600 dark:text-slate-400">
-                          <span>{item.title} (x1)</span>
+                          <Link href={`/design-detail?id=${item.id}`} className="hover:text-emerald-600 hover:underline transition-colors font-medium">
+                            {item.title} (x1)
+                          </Link>
                           <span className="font-semibold text-slate-800 dark:text-slate-200">INR {item.price.toFixed(2)}</span>
                         </div>
                       ))}

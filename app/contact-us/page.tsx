@@ -11,6 +11,7 @@ import { db } from "@/firebase/firebaseClient";
 export default function ContactUsPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
   const [contactInfo, setContactInfo] = useState({
     email: "support@texstitch.com",
@@ -48,6 +49,7 @@ export default function ContactUsPage() {
       await addDoc(collection(db, "messages"), {
         name: name.trim(),
         email: email.trim(),
+        phone: phone.trim(),
         message: message.trim(),
         status: "Pending",
         createdAt: serverTimestamp(),
@@ -55,6 +57,7 @@ export default function ContactUsPage() {
       toast.success("Thank you! Your message has been sent to our digitizing support team.");
       setName("");
       setEmail("");
+      setPhone("");
       setMessage("");
     } catch (err) {
       console.error("Error sending contact message:", err);
@@ -107,7 +110,7 @@ export default function ContactUsPage() {
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Name</label>
+                <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Name *</label>
                 <input
                   type="text"
                   required
@@ -119,7 +122,7 @@ export default function ContactUsPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Email</label>
+                <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Email *</label>
                 <input
                   type="email"
                   required
@@ -131,7 +134,18 @@ export default function ContactUsPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Message</label>
+                <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Mobile Number (Optional)</label>
+                <input
+                  type="tel"
+                  placeholder="+91 99999 88888"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 p-3 text-sm outline-none focus:border-slate-800 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Message *</label>
                 <textarea
                   rows={4}
                   required

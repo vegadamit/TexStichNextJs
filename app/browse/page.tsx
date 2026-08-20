@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useTransition, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
-import { collection, getDocs, query, where } from "firebase/firestore";
+import { collection, getDocs, query, where, orderBy, limit, startAfter } from "firebase/firestore";
 import { db } from "@/firebase/firebaseClient";
 import { DesignModel } from "@/models/design";
 import { CategoryModel } from "@/models/category";
@@ -144,82 +144,144 @@ function BrowseContent() {
     }
   };
 
-  // Fetch data
-  useEffect(() => {
-    const fetchData = async () => {
-      setIsLoading(true);
+  // Chunked pagination states
+  const [lastVisible, setLastVisible] = useState<any>(null);
+  const [hasMore, setHasMore] = useState(true);
+  const [isFetchingNext, setIsFetchingNext] = useState(false);
 
-      // Fetch categories & subs
+  // Helper mappings
+  const mapDocToDesign = (doc: any): DesignModel => {
+    const data = doc.data();
+    return {
+      id: doc.id,
+      code: data.code || "",
+      name: data.name || "",
+      image: data.image || "",
+      secondaryImages: data.secondaryImages || [],
+      price: Number(data.price) || 0,
+      stitches: data.stitches || 0,
+      width: data.width || "",
+      height: data.height || "",
+      area: data.area || "",
+      colorCount: data.colorCount || "",
+      categoryId: data.categoryId || "",
+      subCategoryId: data.subCategoryId || "",
+      formats: data.formats || [],
+      description: data.description || "",
+      status: data.status || "Published",
+      sales: data.sales || 0,
+      designFilePath: data.designFilePath || "",
+      designFileName: data.designFileName || "",
+      createdAt: data.createdAt?.toDate?.()?.toISOString() || "",
+      designType: data.designType || "",
+      averageRating: data.averageRating || 5,
+      totalReviews: data.totalReviews || 0,
+      isFree: data.isFree ?? (Number(data.price) === 0),
+    };
+  };
+
+  const filterValidDesign = (d: DesignModel) => {
+    return d.status === "Published" && d.code && d.code !== "undefined" && d.code !== "-" && d.name && d.name !== "undefined" && d.name !== "-";
+  };
+
+  // Fetch categories concurrently on load
+  useEffect(() => {
+    const fetchCategories = async () => {
       try {
         const catSnap = await getDocs(collection(db, "categories"));
-        const tempCategories: CategoryModel[] = [];
-        for (const doc of catSnap.docs) {
-          const data = doc.data();
-          let subs: any[] = [];
-          
-          try {
-            const subSnap = await getDocs(collection(db, "categories", doc.id, "subcategories"));
-            subs = subSnap.docs.map(s => ({
-              id: s.id,
-              name: s.data().name || "",
-              imageUrl: s.data().imageUrl || "",
-            }));
-          } catch (_) {}
+        const tempCategories = await Promise.all(
+          catSnap.docs.map(async (doc) => {
+            const data = doc.data();
+            let subs: any[] = [];
+            
+            try {
+              const subSnap = await getDocs(collection(db, "categories", doc.id, "subcategories"));
+              subs = subSnap.docs.map(s => ({
+                id: s.id,
+                name: s.data().name || "",
+                imageUrl: s.data().imageUrl || "",
+              }));
+            } catch (_) {}
 
-          tempCategories.push({
-            id: doc.id,
-            name: data.name || "",
-            imageUrl: data.imageUrl || "",
-            subCategories: subs,
-          });
-        }
+            return {
+              id: doc.id,
+              name: data.name || "",
+              imageUrl: data.imageUrl || "",
+              subCategories: subs,
+            };
+          })
+        );
         setCategories(tempCategories);
       } catch (err) {
         console.error("Error loading categories in browse:", err);
       }
-
-      // Fetch designs
-      try {
-        const designSnap = await getDocs(collection(db, "designs"));
-        const tempDesigns: DesignModel[] = [];
-        designSnap.forEach((doc) => {
-          const data = doc.data();
-          tempDesigns.push({
-            id: doc.id,
-            code: data.code || "",
-            name: data.name || "",
-            image: data.image || "",
-            secondaryImages: data.secondaryImages || [],
-            price: Number(data.price) || 0,
-            stitches: data.stitches || 0,
-            width: data.width || "",
-            height: data.height || "",
-            area: data.area || "",
-            colorCount: data.colorCount || "",
-            categoryId: data.categoryId || "",
-            subCategoryId: data.subCategoryId || "",
-            formats: data.formats || [],
-            description: data.description || "",
-            status: data.status || "Published",
-            sales: data.sales || 0,
-            designFilePath: data.designFilePath || "",
-            designFileName: data.designFileName || "",
-            createdAt: data.createdAt?.toDate?.()?.toISOString() || "",
-            designType: data.designType || "",
-            averageRating: data.averageRating || 5,
-            totalReviews: data.totalReviews || 0,
-            isFree: data.isFree ?? (Number(data.price) === 0),
-          });
-        });
-        setAllProducts(tempDesigns.filter(d => d.status === "Published" && d.code && d.code !== "undefined" && d.code !== "-" && d.name && d.name !== "undefined" && d.name !== "-"));
-      } catch (err) {
-        console.error("Error loading designs in browse:", err);
-      }
-
-      setIsLoading(false);
     };
-    fetchData();
+    fetchCategories();
   }, []);
+
+  // Effect to reset loaded designs and load the first chunk when filters or sorting change
+  useEffect(() => {
+    const resetAndLoadFirstChunk = async () => {
+      // Don't trigger if categories aren't loaded yet
+      if (categories.length === 0) return;
+      
+      setIsLoading(true);
+      setHasMore(true);
+      setLastVisible(null);
+      setAllProducts([]);
+      setCurrentPage(1);
+
+      try {
+        const sortField =
+          sortBy === "Price: Low to High" || sortBy === "Price: High to Low"
+            ? "price"
+            : sortBy === "Popular"
+            ? "sales"
+            : "createdAt";
+        const sortDir = sortBy === "Price: Low to High" ? "asc" : "desc";
+
+        const q = query(
+          collection(db, "designs"),
+          orderBy(sortField, sortDir),
+          limit(36)
+        );
+        const snap = await getDocs(q);
+        if (snap.empty) {
+          setAllProducts([]);
+          setLastVisible(null);
+          setHasMore(false);
+        } else {
+          const firstBatch = snap.docs.map(mapDocToDesign).filter(filterValidDesign);
+          setAllProducts(firstBatch);
+          setLastVisible(snap.docs[snap.docs.length - 1]);
+          if (snap.size < 36) {
+            setHasMore(false);
+          }
+        }
+      } catch (err) {
+        console.error("Error loading initial designs:", err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    resetAndLoadFirstChunk();
+  }, [
+    sortBy,
+    selectedCategories,
+    selectedSubCategories,
+    selectedFormats,
+    selectedMachineTypes,
+    selectedAreas,
+    selectedNeedles,
+    minPrice,
+    maxPrice,
+    ratingLimit,
+    searchQuery,
+    categories.length
+  ]);
+
+
 
   // Handle parameters from url
   useEffect(() => {
@@ -336,8 +398,52 @@ function BrowseContent() {
 
   // Pagination bounds
   const ITEMS_PER_PAGE = 12;
-  const totalPages = Math.max(1, Math.ceil(sortedProducts.length / ITEMS_PER_PAGE));
+  const totalPages = Math.max(1, Math.ceil(sortedProducts.length / ITEMS_PER_PAGE) + (hasMore ? 1 : 0));
   const paginatedProducts = sortedProducts.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
+
+  // Effect to fetch more chunks as pagination demands more filtered designs
+  useEffect(() => {
+    const checkAndFetchMore = async () => {
+      if (isLoading || isFetchingNext || !hasMore) return;
+      
+      const targetCount = currentPage * ITEMS_PER_PAGE;
+      if (filteredProducts.length < targetCount) {
+        setIsFetchingNext(true);
+        try {
+          const sortField =
+            sortBy === "Price: Low to High" || sortBy === "Price: High to Low"
+              ? "price"
+              : sortBy === "Popular"
+              ? "sales"
+              : "createdAt";
+          const sortDir = sortBy === "Price: Low to High" ? "asc" : "desc";
+
+          const q = query(
+            collection(db, "designs"),
+            orderBy(sortField, sortDir),
+            startAfter(lastVisible),
+            limit(36)
+          );
+          const snap = await getDocs(q);
+          if (snap.empty) {
+            setHasMore(false);
+          } else {
+            const nextBatch = snap.docs.map(mapDocToDesign).filter(filterValidDesign);
+            setAllProducts(prev => [...prev, ...nextBatch]);
+            setLastVisible(snap.docs[snap.docs.length - 1]);
+            if (snap.size < 36) {
+              setHasMore(false);
+            }
+          }
+        } catch (err) {
+          console.error("Error fetching next batch of designs:", err);
+        } finally {
+          setIsFetchingNext(false);
+        }
+      }
+    };
+    checkAndFetchMore();
+  }, [currentPage, filteredProducts.length, hasMore, isLoading, isFetchingNext, sortBy, lastVisible]);
 
   const resetFilters = () => {
     setSearchQuery("");
@@ -866,6 +972,15 @@ function BrowseContent() {
                   </div>
                 );
               })}
+            </div>
+          )}
+
+          {isFetchingNext && (
+            <div className="flex items-center justify-center py-6 mt-4 gap-2">
+              <div className="h-2.5 w-2.5 animate-bounce rounded-full bg-emerald-500" style={{ animationDelay: "0ms" }} />
+              <div className="h-2.5 w-2.5 animate-bounce rounded-full bg-emerald-500" style={{ animationDelay: "150ms" }} />
+              <div className="h-2.5 w-2.5 animate-bounce rounded-full bg-emerald-500" style={{ animationDelay: "300ms" }} />
+              <span className="text-xs text-slate-500 dark:text-slate-400 ml-1">Loading more designs...</span>
             </div>
           )}
 

@@ -137,16 +137,16 @@ export const Header: React.FC = () => {
                 <div className="relative">
                   <button
                     onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                    className="flex items-center gap-1.5 rounded-full bg-slate-100 p-1 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors"
+                    className="flex items-center justify-center rounded-full overflow-hidden border border-slate-200 dark:border-slate-800 focus:outline-none hover:opacity-90 transition-opacity"
                   >
                     {user.photoURL ? (
                       <img
                         src={user.photoURL}
                         alt="Profile"
-                        className="h-7 w-7 rounded-full object-cover"
+                        className="h-8.5 w-8.5 object-cover"
                       />
                     ) : (
-                      <div className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-900 text-xs font-bold text-white dark:bg-slate-50 dark:text-slate-950">
+                      <div className="flex h-8.5 w-8.5 items-center justify-center bg-slate-900 text-xs font-bold text-white dark:bg-slate-50 dark:text-slate-950">
                         {user.displayName?.charAt(0).toUpperCase() || user.email?.charAt(0).toUpperCase() || "U"}
                       </div>
                     )}
