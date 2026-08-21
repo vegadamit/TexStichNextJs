@@ -11,13 +11,15 @@ export async function GET(request: NextRequest) {
     }
 
     // Fix double-decoding slash issue for Firebase Storage URLs
-    if (fileUrl.includes("firebasestorage.googleapis.com")) {
+    if (fileUrl.includes("firebasestorage.googleapis.com") || fileUrl.includes("firebasestorage.app")) {
       const parts = fileUrl.split("/o/");
       if (parts.length === 2) {
         const domainAndBucket = parts[0];
         const rest = parts[1];
         const [path, query] = rest.split("?");
-        const reEncodedPath = path.split("/").map(encodeURIComponent).join("%2F");
+        // Decode first to prevent double-encoding %2F if it was already encoded
+        const decodedPath = decodeURIComponent(path);
+        const reEncodedPath = decodedPath.split("/").map(encodeURIComponent).join("%2F");
         fileUrl = `${domainAndBucket}/o/${reEncodedPath}${query ? "?" + query : ""}`;
       }
     }
@@ -38,6 +40,7 @@ export async function GET(request: NextRequest) {
       status: 200,
       headers: {
         "Content-Type": contentType,
+        "Content-Length": fileBuffer.byteLength.toString(),
         "Content-Disposition": `attachment; filename="${safeFileName}"; filename*=UTF-8''${encodeURIComponent(fileName)}`,
       },
     });

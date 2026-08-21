@@ -5,12 +5,7 @@
 export const downloadFile = (url: string, fileName: string): void => {
   try {
     const downloadUrl = `/api/download?url=${encodeURIComponent(url)}&name=${encodeURIComponent(fileName)}`;
-    const anchor = document.createElement("a");
-    anchor.href = downloadUrl;
-    anchor.download = fileName;
-    document.body.appendChild(anchor);
-    anchor.click();
-    document.body.removeChild(anchor);
+    window.location.href = downloadUrl;
   } catch (e) {
     console.error("Error downloading file: ", e);
     window.open(url, "_blank");
