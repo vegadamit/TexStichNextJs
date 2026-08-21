@@ -18,7 +18,7 @@ export default function FaqPage() {
     },
     {
       q: "How do I download my purchased embroidery files?",
-      a: "Go to your Profile Dashboard and navigate to the 'Purchased Designs' or 'Download Center' tab. Click the download icon next to any design to save it as a zip package.",
+      a: "Go to your Profile Dashboard and navigate to the 'Purchased Designs' tab. Click the download icon next to any design to save it as a zip package.",
     },
     {
       q: "Are the designs tested before upload?",

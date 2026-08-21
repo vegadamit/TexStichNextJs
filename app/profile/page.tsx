@@ -221,7 +221,6 @@ function ProfileContent() {
   const tabs = [
     { id: "Overview", label: "Overview", icon: User },
     { id: "Purchased", label: "Purchased Designs", icon: Download },
-    { id: "Downloads", label: "Download Center", icon: Package },
     { id: "Orders", label: "My Orders", icon: Package },
     { id: "Wishlist", label: "Wishlist", icon: Heart },
     { id: "Invoices", label: "Invoices", icon: FileText },
@@ -337,60 +336,7 @@ function ProfileContent() {
           </div>
         );
 
-      case "Downloads":
-        return (
-          /* TAB 3: DOWNLOAD CENTER */
-          <div className="bg-white p-5 rounded-2xl border border-slate-100 dark:bg-slate-900 dark:border-slate-800 space-y-6">
-            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 border-b pb-3 border-slate-100 dark:border-slate-800">
-              Bulk Downloads Grouped by Machine Format
-            </h3>
-            
-            {purchasedDesigns.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-16 px-4 text-center rounded-3xl bg-white border border-slate-150 dark:bg-slate-900 dark:border-slate-800/50">
-                <div className="rounded-full bg-slate-50 p-4 text-slate-400 dark:bg-slate-950/40">
-                  <Package className="h-8 w-8" />
-                </div>
-                <h3 className="mt-4 text-sm font-bold text-slate-800 dark:text-slate-100">No downloads available</h3>
-                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 max-w-xs">
-                  Bulk download options will display once you purchase embroidery designs.
-                </p>
-                <Link
-                  href="/browse"
-                  className="mt-6 rounded-full bg-slate-900 px-5 py-2 text-xs font-bold text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-950 dark:hover:bg-slate-200 transition-colors"
-                >
-                  Explore Catalog
-                </Link>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {["DST", "PES", "JEF", "XXX"].map((format) => {
-                  const formatItems = purchasedDesigns.filter(d => d.formats.includes(format));
-                  return (
-                    <div key={format} className="flex items-center justify-between p-3.5 bg-slate-50 dark:bg-slate-950/20 rounded-xl border border-slate-100 dark:border-slate-800 text-xs">
-                      <div>
-                        <span className="font-bold text-slate-800 dark:text-slate-200 block">Production Format: {format}</span>
-                        <span className="text-slate-400 mt-0.5 block">{formatItems.length} compatible files owned</span>
-                      </div>
-                      <button
-                        onClick={() => {
-                          if (formatItems.length === 0) {
-                            toast.error("No compatible files in this format.");
-                            return;
-                          }
-                          formatItems.forEach(item => handleDownloadDesign(item));
-                        }}
-                        disabled={formatItems.length === 0}
-                        className="rounded-full bg-slate-900 py-1.5 px-4 font-bold text-white hover:bg-slate-800 disabled:opacity-50 dark:bg-slate-50 dark:text-slate-950 transition-colors"
-                      >
-                        Download All
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        );
+
 
       case "Orders":
         return (
