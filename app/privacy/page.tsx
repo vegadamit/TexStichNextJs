@@ -1,11 +1,33 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Shield, Info, Lock, Eye, Database, Cookie, Mail, CheckCircle } from "lucide-react";
 
 export default function PrivacyPolicyPage() {
+  const [supportEmail, setSupportEmail] = useState("support@texstitch.com");
+
+  useEffect(() => {
+    const fetchEmail = async () => {
+      try {
+        const { doc, getDoc } = await import("firebase/firestore");
+        const { db } = await import("@/firebase/firebaseClient");
+        const docRef = doc(db, "settings", "contact");
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) {
+          const data = docSnap.data();
+          if (data.email) {
+            setSupportEmail(data.email);
+          }
+        }
+      } catch (err) {
+        console.error("Error fetching contact email:", err);
+      }
+    };
+    fetchEmail();
+  }, []);
+
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 dark:bg-slate-950 transition-colors">
       <Header />
@@ -148,8 +170,8 @@ export default function PrivacyPolicyPage() {
               <div className="pl-7 text-sm sm:text-base leading-7 text-slate-600 dark:text-slate-400">
                 <p>
                   For any privacy concerns or request for data deletion, please contact us at:{" "}
-                  <a href="mailto:support@texstitch.com" className="font-semibold text-emerald-600 hover:text-emerald-500 dark:text-emerald-400 underline">
-                    support@texstitch.com
+                  <a href={`mailto:${supportEmail}`} className="font-semibold text-emerald-600 hover:text-emerald-500 dark:text-emerald-400 underline">
+                    {supportEmail}
                   </a>.
                 </p>
               </div>

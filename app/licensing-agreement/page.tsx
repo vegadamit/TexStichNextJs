@@ -1,11 +1,33 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Award, ShieldAlert, FileText, CheckCircle, Mail, HelpCircle, Briefcase } from "lucide-react";
 
 export default function LicensingAgreementPage() {
+  const [supportEmail, setSupportEmail] = useState("support@texstitch.com");
+
+  useEffect(() => {
+    const fetchEmail = async () => {
+      try {
+        const { doc, getDoc } = await import("firebase/firestore");
+        const { db } = await import("@/firebase/firebaseClient");
+        const docRef = doc(db, "settings", "contact");
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) {
+          const data = docSnap.data();
+          if (data.email) {
+            setSupportEmail(data.email);
+          }
+        }
+      } catch (err) {
+        console.error("Error fetching contact email:", err);
+      }
+    };
+    fetchEmail();
+  }, []);
+
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 dark:bg-slate-950 transition-colors">
       <Header />
@@ -87,7 +109,7 @@ export default function LicensingAgreementPage() {
                   When you purchase an Exclusive Buyout package, TexStitch permanently removes that design from our public catalog and shop. The exclusive digital copyright is transferred to your business, ensuring no other embroidery workshop can purchase the file from us.
                 </p>
                 <p className="text-xs sm:text-sm">
-                  Custom digitizing orders placed with us also include full exclusive rights upon payment completion. For catalog buyout options, email us at <a href="mailto:support@texstitch.com" className="font-semibold text-emerald-600 hover:text-emerald-500 dark:text-emerald-400 underline">support@texstitch.com</a>.
+                  Custom digitizing orders placed with us also include full exclusive rights upon payment completion. For catalog buyout options, email us at <a href={`mailto:${supportEmail}`} className="font-semibold text-emerald-600 hover:text-emerald-500 dark:text-emerald-400 underline">{supportEmail}</a>.
                 </p>
               </div>
             </div>
@@ -114,8 +136,8 @@ export default function LicensingAgreementPage() {
               <div className="pl-7 text-sm sm:text-base leading-7 text-slate-600 dark:text-slate-400">
                 <p>
                   For licensing inquiries, special permissions, or custom digitizing requests, please contact our support team at{" "}
-                  <a href="mailto:support@texstitch.com" className="font-semibold text-emerald-600 hover:text-emerald-500 dark:text-emerald-400 underline">
-                    support@texstitch.com
+                  <a href={`mailto:${supportEmail}`} className="font-semibold text-emerald-600 hover:text-emerald-500 dark:text-emerald-400 underline">
+                    {supportEmail}
                   </a>.
                 </p>
               </div>

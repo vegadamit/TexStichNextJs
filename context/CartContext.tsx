@@ -429,7 +429,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
           email: billingDetails.email || user.email || "customer@example.com",
           name: billingDetails.name || user.displayName || "Customer",
           description: `TexStitch Purchase - ${cartItems.length} items`,
-          apiKey: "rzp_test_TDcmHbbIw71wB7", // standard Razorpay test key
+          apiKey: "rzp_live_TTE8Sx3wjEMk6p", // standard Razorpay live key
           currency: "INR",
           prefillMethod,
           orderId: isMockOrder ? undefined : serverOrderId,

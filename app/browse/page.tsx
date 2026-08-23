@@ -58,6 +58,10 @@ function BrowseContent() {
   const { addItemToCart, cartItems } = useCart();
   const { toggleWishlist, isWishlisted } = useWishlist();
 
+  // Parse initial query params
+  const initialSearch = searchParams.get("search") || "";
+  const initialCategory = searchParams.get("category");
+
   // Raw Database Data
   const [allProducts, setAllProducts] = useState<DesignModel[]>([]);
   const [categories, setCategories] = useState<CategoryModel[]>([]);
@@ -65,8 +69,10 @@ function BrowseContent() {
   const [isLoading, setIsLoading] = useState(true);
 
   // Filter States
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [searchQuery, setSearchQuery] = useState(initialSearch);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(
+    initialCategory ? [initialCategory] : []
+  );
   const [selectedSubCategories, setSelectedSubCategories] = useState<string[]>([]);
   const [selectedFormats, setSelectedFormats] = useState<string[]>([]);
   const [selectedMachineTypes, setSelectedMachineTypes] = useState<string[]>([]);
@@ -285,18 +291,17 @@ function BrowseContent() {
 
   // Handle parameters from url
   useEffect(() => {
-    if (allProducts.length > 0) {
-      const qSearch = searchParams.get("search");
-      const qCategory = searchParams.get("category");
-      if (qSearch) {
-        setSearchQuery(qSearch);
-      }
-      if (qCategory) {
-        setSelectedCategories([qCategory]);
-      }
-      setCurrentPage(1);
+    const qSearch = searchParams.get("search") || "";
+    const qCategory = searchParams.get("category");
+
+    setSearchQuery(qSearch);
+    if (qCategory) {
+      setSelectedCategories([qCategory]);
+    } else {
+      setSelectedCategories([]);
     }
-  }, [searchParams, allProducts]);
+    setCurrentPage(1);
+  }, [searchParams]);
 
   // Multiselect toggles
   const toggleFilter = (list: string[], setList: React.Dispatch<React.SetStateAction<string[]>>, item: string) => {

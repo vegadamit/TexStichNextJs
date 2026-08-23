@@ -1,11 +1,32 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
 export default function FaqPage() {
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
+  const [supportEmail, setSupportEmail] = useState("support@texstitch.com");
+
+  useEffect(() => {
+    const fetchEmail = async () => {
+      try {
+        const { doc, getDoc } = await import("firebase/firestore");
+        const { db } = await import("@/firebase/firebaseClient");
+        const docRef = doc(db, "settings", "contact");
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) {
+          const data = docSnap.data();
+          if (data.email) {
+            setSupportEmail(data.email);
+          }
+        }
+      } catch (err) {
+        console.error("Error fetching contact email:", err);
+      }
+    };
+    fetchEmail();
+  }, []);
 
   const faqs = [
     {
@@ -26,7 +47,7 @@ export default function FaqPage() {
     },
     {
       q: "Do you offer custom digitizing services?",
-      a: "Yes! If you have a custom logo vector or illustration, send it to custom@texstitch.com. Our digitizers will convert it into a production-ready file with customized formats.",
+      a: `Yes! If you have a custom logo vector or illustration, send it to ${supportEmail}. Our digitizers will convert it into a production-ready file with customized formats.`,
     },
   ];
 

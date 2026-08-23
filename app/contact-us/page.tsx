@@ -100,7 +100,7 @@ export default function ContactUsPage() {
 
             <div className="bg-slate-100 p-5 rounded-2xl text-xs dark:bg-slate-900 text-slate-500 dark:text-slate-400 border dark:border-slate-800">
               <span className="font-bold text-slate-800 dark:text-slate-200 block mb-1">Custom Digitizing Orders:</span>
-              Want to convert your custom brand logo SVG/PNG into a stitched embroidery file? Mail us details at custom@texstitch.com with size guidelines and fabric choices.
+              Want to convert your custom brand logo SVG/PNG into a stitched embroidery file? Mail us details at {contactInfo.email} with size guidelines and fabric choices.
             </div>
           </div>
 
