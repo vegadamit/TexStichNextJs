@@ -323,8 +323,8 @@ export default function HomePage() {
 
       {/* Promos Carousel */}
       {banners.length > 0 && (
-        <section className="mx-auto mt-8 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-2xl bg-slate-100 dark:bg-slate-900 w-full h-48 sm:h-72 shadow-md">
+        <section className="mx-auto mt-8 w-full max-w-[1600px] px-4 sm:px-6 lg:px-8">
+          <div className="relative overflow-hidden rounded-2xl bg-slate-100 dark:bg-slate-900 w-full h-48 sm:h-72 lg:h-80 xl:h-96 2xl:h-[400px] shadow-md">
             {banners[currentBannerIndex].linkUrl ? (
               <Link href={banners[currentBannerIndex].linkUrl} className="block w-full h-full">
                 <NetworkImage
@@ -363,7 +363,7 @@ export default function HomePage() {
       )}
 
       {/* Categories Grid */}
-      <section className="mx-auto mt-12 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="mx-auto mt-12 w-full max-w-[1600px] px-4 sm:px-6 lg:px-8">
         <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white">Shop by Category</h2>
         <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-6">
           {isLoading
@@ -391,7 +391,7 @@ export default function HomePage() {
       </section>
 
       {/* Bestselling Designs */}
-      <section className="mx-auto mt-16 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="mx-auto mt-16 w-full max-w-[1600px] px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
           <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white">Bestselling Designs</h2>
           
@@ -429,7 +429,7 @@ export default function HomePage() {
             </button>
           </div>
         ) : (
-          <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+          <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
             {isLoading
               ? Array.from({ length: 4 }).map((_, idx) => (
                   <div key={idx} className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800 bg-white dark:bg-slate-900">
@@ -541,7 +541,7 @@ export default function HomePage() {
       </section>
 
       {/* New Arrivals */}
-      <section className="mx-auto mt-20 mb-20 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="mx-auto mt-20 mb-20 w-full max-w-[1600px] px-4 sm:px-6 lg:px-8">
         <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-800 pb-3">
           New Arrivals
         </h2>
@@ -555,7 +555,7 @@ export default function HomePage() {
             </p>
           </div>
         ) : (
-          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
             {isLoading
               ? Array.from({ length: 8 }).map((_, idx) => (
                   <div key={idx} className="flex flex-col rounded-2xl bg-white p-4 border border-slate-100 dark:bg-slate-900 dark:border-slate-800/50">

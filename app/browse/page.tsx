@@ -289,11 +289,11 @@ function BrowseContent() {
 
 
 
+  const qSearch = searchParams.get("search") || "";
+  const qCategory = searchParams.get("category");
+
   // Handle parameters from url
   useEffect(() => {
-    const qSearch = searchParams.get("search") || "";
-    const qCategory = searchParams.get("category");
-
     setSearchQuery(qSearch);
     if (qCategory) {
       setSelectedCategories([qCategory]);
@@ -301,7 +301,7 @@ function BrowseContent() {
       setSelectedCategories([]);
     }
     setCurrentPage(1);
-  }, [searchParams]);
+  }, [qSearch, qCategory]);
 
   // Multiselect toggles
   const toggleFilter = (list: string[], setList: React.Dispatch<React.SetStateAction<string[]>>, item: string) => {
@@ -469,7 +469,7 @@ function BrowseContent() {
     <div className="flex min-h-screen flex-col bg-slate-50 dark:bg-slate-950 transition-colors">
       <Header />
 
-      <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8 flex-1 flex flex-col md:flex-row gap-8">
+      <main className="mx-auto w-full max-w-[1600px] px-4 py-8 sm:px-6 lg:px-8 flex-1 flex flex-col md:flex-row gap-8">
         
         {/* ================= FILTER SIDEBAR (Desktop) ================= */}
         <aside className="hidden md:block w-64 shrink-0 bg-white p-5 rounded-2xl border border-slate-200 dark:bg-slate-900 dark:border-slate-800/50 h-fit sticky top-20 max-h-[85vh] overflow-y-auto">
@@ -748,7 +748,7 @@ function BrowseContent() {
 
           {/* Designs List / Grid */}
           {isLoading ? (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {Array.from({ length: 6 }).map((_, idx) => (
                 <div key={idx} className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800 bg-white dark:bg-slate-900">
                   <Shimmer className="aspect-square w-full rounded-xl" />
@@ -775,7 +775,7 @@ function BrowseContent() {
             </div>
           ) : isGridView ? (
             /* Grid View */
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {paginatedProducts.map((design) => {
                 const inCart = cartItems.some((item) => item.id === design.id);
                 const canDownload = design.isFree || design.price === 0;

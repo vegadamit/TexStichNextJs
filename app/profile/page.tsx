@@ -600,7 +600,7 @@ function ProfileContent() {
     <div className="flex min-h-screen flex-col bg-slate-50 dark:bg-slate-950 transition-colors">
       <Header />
 
-      <main className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8 flex-1 flex flex-col md:flex-row gap-8">
+      <main className="mx-auto w-full max-w-[1600px] px-4 py-10 sm:px-6 lg:px-8 flex-1 flex flex-col md:flex-row gap-8">
         
         {/* Left column: Profile card & Navigation tabs */}
         <aside className="w-full md:w-64 shrink-0 space-y-6">

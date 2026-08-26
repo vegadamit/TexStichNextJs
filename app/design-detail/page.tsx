@@ -281,7 +281,7 @@ function DesignDetailContent() {
     return (
       <div className="flex min-h-screen flex-col bg-slate-50 dark:bg-slate-950">
         <Header />
-        <main className="mx-auto w-full max-w-7xl px-4 py-8 flex-1 flex flex-col md:flex-row gap-8">
+        <main className="mx-auto w-full max-w-[1600px] px-4 py-8 flex-1 flex flex-col md:flex-row gap-8">
           <div className="flex-1 space-y-6">
             <Shimmer className="aspect-square w-full rounded-2xl" />
           </div>
@@ -300,7 +300,7 @@ function DesignDetailContent() {
     return (
       <div className="flex min-h-screen flex-col bg-slate-50 dark:bg-slate-950">
         <Header />
-        <main className="mx-auto w-full max-w-7xl px-4 py-16 flex-1 flex flex-col items-center justify-center text-center">
+        <main className="mx-auto w-full max-w-[1600px] px-4 py-16 flex-1 flex flex-col items-center justify-center text-center">
           <AlertCircle className="h-16 w-16 text-slate-350 dark:text-slate-650 mb-4" />
           <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white mb-2">Design Not Found</h1>
           <p className="text-slate-500 dark:text-slate-400 max-w-sm mb-6">The embroidery design you are looking for does not exist or has been removed.</p>
@@ -320,7 +320,7 @@ function DesignDetailContent() {
     <div className="flex min-h-screen flex-col bg-slate-50 dark:bg-slate-950 transition-colors">
       <Header />
 
-      <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8 flex-1">
+      <main className="mx-auto w-full max-w-[1600px] px-4 py-8 sm:px-6 lg:px-8 flex-1">
         
         {/* Breadcrumbs */}
         <div className="text-xs text-slate-500 mb-6 flex gap-2">
